@@ -332,7 +332,13 @@ jobs:
         if: matrix.platform.build_type == 'Release' && matrix.platform.build_python == 'ON'
         shell: bash
         run: |
-          cd ${RUNNER_WORKSPACE}/install-phrasedml/bindings/python/dist
+          cd "${RUNNER_WORKSPACE}/install-phrasedml/bindings/python/dist"
+          if [ "${{ matrix.platform.os_type }}" == 'windows' ]; then
+            # The wrapper loads a native DLL through ctypes. Preserve the Windows
+            # platform tag and update the filename and WHEEL metadata together.
+            python -m wheel tags --remove --python-tag=py3 --abi-tag=none phrasedml-*.whl
+            exit 0
+          fi
           if [ "${{ matrix.platform.os_type }}" == 'macos' ]; then
             mv phrasedml*.whl $(echo phrasedml*.whl | sed "s/universal2/${host_architecture}/g")
           elif [ "${{ matrix.platform.os_type }}" == 'manylinux' ]; then
